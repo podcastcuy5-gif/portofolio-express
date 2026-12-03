@@ -5,10 +5,10 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-
-// Konfigurasi EJS, folder public, dan parser untuk form POST
+// Gunakan path.join(__dirname, ...) agar Vercel selalu menemukan folder views & public
+app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 
 // Penyimpanan sementara untuk Rate Limiting (Anti-Spam berdasarkan IP)
@@ -27,11 +27,11 @@ const dataPortofolio = {
     'Tools & Environment': ['Git', 'Visual Studio Code', 'NetBeans IDE', 'Android Studio', 'Jetpack Compose'],
     'Additional Skills': ['Adobe Photoshop', 'Basic Linux', 'Fundamentals of Cybersecurity']
   },
-    proyek: [
+  proyek: [
     {
       judul: 'LaporWarga — Community Reporting Website',
       status: 'In Development',
-      tipeStatus: 'dev', // pilihan: 'done' (hijau), 'dev' (kuning), 'exp' (ungu)
+      tipeStatus: 'dev',
       tech: ['JavaScript', 'Node.js', 'Express.js', 'MySQL', 'HTML', 'CSS'],
       deskripsi: 'Website untuk membantu masyarakat menyampaikan laporan dan memudahkan administrator mengelola laporan melalui dashboard. Proyek ini mencakup autentikasi pengguna, pengelolaan laporan, session management, dan dashboard administrator.'
     },
@@ -57,12 +57,10 @@ const dataPortofolio = {
       deskripsi: 'Proyek eksperimental untuk mengembangkan bahasa pemrograman buatan sendiri bernama David Language. Pengembangan mencakup lexer, parser, abstract syntax tree, semantic checking, type checking, dan interpreter.'
     }
   ],
-
-  
   kontak: {
     linkedinNama: 'David Victoryous M',
     linkedinUrl: 'https://linkedin.com',
-    githubUrl: 'https://github.com/podcastcuy5-gif',
+    githubUrl: 'https://github.com',
     email: 'podcastcuy5@gmail.com'
   }
 };
@@ -78,20 +76,19 @@ app.get('/', (req, res) => {
 // Route Pemrosesan Formulir Kontak (POST) + Validasi & Anti-Spam
 app.post('/kirim-pesan', (req, res) => {
   const { nama, email, pesan, website_jebakan } = req.body;
-  const ipPengirim = req.ip;
+  const ipPengirim = req.ip || req.headers['x-forwarded-for'] || 'unknown';
 
   // 1. Perlindungan Anti-Spam Lapis 1: Honeypot Field
-  // Jika kolom tersembunyi 'website_jebakan' terisi, berarti yang mengirim adalah bot spam
   if (website_jebakan && website_jebakan.trim() !== '') {
     return res.render('index', {
       data: dataPortofolio,
-      statusPesan: { tipe: 'sukses', teks: 'Pesan berhasil dikirim! Terima kasih.' } // Respons palsu untuk mengecoh bot
+      statusPesan: { tipe: 'sukses', teks: 'Pesan berhasil dikirim! Terima kasih.' }
     });
   }
 
-  // 2. Perlindungan Anti-Spam Lapis 2: Rate Limiting (Maks 3 pesan per 10 menit per IP)
+  // 2. Perlindungan Anti-Spam Lapis 2: Rate Limiting
   const waktuSekarang = Date.now();
-  const batasWaktu = 10 * 60 * 1000; // 10 menit
+  const batasWaktu = 10 * 60 * 1000;
   const catatanIP = riwayatKirimIP.get(ipPengirim) || [];
   const kirimTerbaru = catatanIP.filter(waktu => waktuSekarang - waktu < batasWaktu);
 
@@ -123,7 +120,7 @@ app.post('/kirim-pesan', (req, res) => {
     });
   }
 
-  // 4. Simpan Pesan ke File JSON Lokal
+  // 4. Simpan Pesan (Gunakan /tmp saat di Vercel karena folder root bersifat read-only)
   const pesanBaru = {
     waktu: new Date().toISOString(),
     nama: nama.trim(),
@@ -131,19 +128,19 @@ app.post('/kirim-pesan', (req, res) => {
     pesan: pesan.trim()
   };
 
-  const filePesan = path.join(__dirname, 'pesan-masuk.json');
-  let daftarPesan = [];
-  if (fs.existsSync(filePesan)) {
-    try {
+  try {
+    const folderSimpan = process.env.VERCEL ? '/tmp' : __dirname;
+    const filePesan = path.join(folderSimpan, 'pesan-masuk.json');
+    let daftarPesan = [];
+    if (fs.existsSync(filePesan)) {
       daftarPesan = JSON.parse(fs.readFileSync(filePesan, 'utf8'));
-    } catch (e) {
-      daftarPesan = [];
     }
+    daftarPesan.push(pesanBaru);
+    fs.writeFileSync(filePesan, JSON.stringify(daftarPesan, null, 2));
+  } catch (err) {
+    console.log('Info log pesan:', pesanBaru);
   }
-  daftarPesan.push(pesanBaru);
-  fs.writeFileSync(filePesan, JSON.stringify(daftarPesan, null, 2));
 
-  // Catat waktu kirim untuk Rate Limiter
   kirimTerbaru.push(waktuSekarang);
   riwayatKirimIP.set(ipPengirim, kirimTerbaru);
 
@@ -153,13 +150,10 @@ app.post('/kirim-pesan', (req, res) => {
   });
 });
 
-// Jalankan server secara lokal (bukan di Vercel)
 if (process.env.NODE_ENV !== 'production') {
   app.listen(PORT, () => {
     console.log(`Server portofolio David berjalan di http://localhost:${PORT}`);
   });
 }
 
-// Wajib diekspor agar Vercel bisa menjalankan Express
 module.exports = app;
-
