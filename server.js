@@ -59,8 +59,8 @@ const dataPortofolio = {
   ],
   kontak: {
     linkedinNama: 'David Victoryous M',
-    linkedinUrl: 'https://linkedin.com',
-    githubUrl: 'https://github.com',
+    linkedinUrl: 'https://www.linkedin.com/in/david-victoryous-261a89388/',
+    githubUrl: 'https://github.com/podcastcuy5-gif',
     email: 'podcastcuy5@gmail.com'
   }
 };
