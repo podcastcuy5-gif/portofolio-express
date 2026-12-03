@@ -153,6 +153,13 @@ app.post('/kirim-pesan', (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server portofolio David berjalan di http://localhost:${PORT}`);
-});
+// Jalankan server secara lokal (bukan di Vercel)
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`Server portofolio David berjalan di http://localhost:${PORT}`);
+  });
+}
+
+// Wajib diekspor agar Vercel bisa menjalankan Express
+module.exports = app;
+
