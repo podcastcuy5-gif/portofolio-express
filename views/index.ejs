@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= data.namaLengkap %> — Portofolio</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Navigasi -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="#" class="logo"><%= data.namaTampilan %><span>.dev</span></a>
+      <ul class="nav-links">
+        <li><a href="#tentang">Tentang</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#proyek">Proyek</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="container">
+      <p class="sapaan">Halo, saya</p>
+      <h1><%= data.namaLengkap %></h1>
+      <p class="role"><%= data.role %></p>
+      <div class="hero-actions">
+        <a href="#proyek" class="btn btn-primary">Lihat Proyek</a>
+        <a href="#kontak" class="btn btn-outline">Hubungi Saya</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tentang Saya -->
+  <section id="tentang" class="section">
+    <div class="container">
+      <h2 class="section-title">Tentang Saya</h2>
+      <div class="about-card">
+        <p><%= data.tentang %></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills & Technologies -->
+  <section id="skills" class="section">
+    <div class="container">
+      <h2 class="section-title">Skills & Technologies</h2>
+      <div class="skills-grid">
+        <% Object.entries(data.skills).forEach(([kategori, daftar]) => { %>
+          <div class="skill-group">
+            <h3><%= kategori %></h3>
+            <div class="tags">
+              <% daftar.forEach(skill => { %>
+                <span class="tag"><%= skill %></span>
+              <% }) %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proyek Pilihan -->
+  <section id="proyek" class="section">
+    <div class="container">
+      <h2 class="section-title">Proyek Pilihan</h2>
+            <div class="projects-grid">
+        <% data.proyek.forEach(item => { %>
+          <article class="project-card">
+            <div>
+              <div class="project-header">
+                <h3><%= item.judul %></h3>
+                <span class="status-badge status-<%= item.tipeStatus %>"><%= item.status %></span>
+              </div>
+              <p class="project-desc"><%= item.deskripsi %></p>
+            </div>
+            <div class="project-tech">
+              <% item.tech.forEach(t => { %>
+                <span class="tech-badge"><%= t %></span>
+              <% }) %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+
+  </section>
+
+  <!-- Kontak & Formulir POST -->
+  <section id="kontak" class="section">
+    <div class="container">
+      <h2 class="section-title">Hubungi Saya</h2>
+      <div class="contact-wrapper">
+        <!-- Info Tautan -->
+        <div class="contact-info">
+          <p>Tertarik berdiskusi tentang pengembangan aplikasi, proyek kolaborasi, atau teknologi? Silakan kirim pesan melalui formulir di samping atau hubungi melalui tautan berikut:</p>
+          <ul class="social-list">
+            <li><strong>Email:</strong> <a href="mailto:<%= data.kontak.email %>"><%= data.kontak.email %></a></li>
+            <li><strong>GitHub:</strong> <a href="<%= data.kontak.githubUrl %>" target="_blank" rel="noopener">github.com/podcastcuy5-gif</a></li>
+            <li><strong>LinkedIn:</strong> <a href="<%= data.kontak.linkedinUrl %>" target="_blank" rel="noopener"><%= data.kontak.linkedinNama %></a></li>
+          </ul>
+        </div>
+
+        <!-- Formulir Kontak Backend -->
+        <form action="/kirim-pesan#kontak" method="POST" class="contact-form">
+          <% if (statusPesan) { %>
+            <div class="alert <%= statusPesan.tipe === 'sukses' ? 'alert-success' : 'alert-error' %>">
+              <%= statusPesan.teks %>
+            </div>
+          <% } %>
+
+          <!-- Kolom Honeypot Anti-Spam (Disembunyikan dari manusia) -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="website_jebakan">Jangan isi kolom ini</label>
+            <input type="text" id="website_jebakan" name="website_jebakan" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" id="nama" name="nama" placeholder="Masukkan nama Anda" required minlength="2">
+          </div>
+
+          <div class="form-group">
+            <label for="email">Alamat Email</label>
+            <input type="email" id="email" name="email" placeholder="nama@email.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="pesan">Pesan</label>
+            <textarea id="pesan" name="pesan" rows="4" placeholder="Tulis pesan Anda (minimal 10 karakter)..." required minlength="10"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Kirim Pesan</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 <%= data.namaLengkap %>. Dibangun dengan Node.js & Express.</p>
+  </footer>
+</body>
+</html>
